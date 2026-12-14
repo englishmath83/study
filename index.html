@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리반 1등 만들기 프로젝트 ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard 단일 폰트 통일 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif !important;
+        }
+        body {
+            background-color: #FAF9F6;
+            color: #354152;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .card-hover {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+        }
+        .card-hover:active {
+            transform: scale(0.985);
+        }
+        .highlighter-blue {
+            background: linear-gradient(transparent 58%, #AEC2E8 58%);
+        }
+        .tape-top {
+            position: relative;
+        }
+        .tape-top::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 56px;
+            height: 16px;
+            background-color: rgba(210, 203, 227, 0.75);
+            border-left: 1px dashed rgba(162, 153, 184, 0.6);
+            border-right: 1px dashed rgba(162, 153, 184, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 스터디 플래너 헤더 -->
+    <header class="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#DCE3EE]">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- 프로젝트 타이틀 (클릭 시 홈 화면으로 이동) -->
+                <div class="flex items-center justify-between gap-2">
+                    <div onclick="goHome()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') goHome()" title="홈 화면(공지보드)으로 이동" class="flex items-center gap-3 cursor-pointer group select-none">
+                        <div class="w-10 h-10 rounded-xl bg-[#5E7EA7] group-hover:bg-[#4D6B91] text-white flex items-center justify-center font-extrabold text-sm shadow-xs rotate-[-2deg] transition">
+                            1등
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-black text-lg sm:text-xl text-[#354152] tracking-tight group-hover:opacity-85 transition">
+                                    <span class="highlighter-blue px-1">우리반 1등 만들기 프로젝트</span>
+                                </h1>
+                                <span id="sync-status-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EEF2F7] text-[#5E7EA7] border border-[#D5DFEC] flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#80A4AA] animate-pulse"></span> 연결 중
+                                </span>
+                            </div>
+                            <p class="text-[11px] font-medium text-[#6B7A90]">우리 반 공유 스터디 플래너 · 인증샷 & 체크리스트</p>
+                        </div>
+                    </div>
+
+                    <!-- 참여자 관리 버튼 (모바일) -->
+                    <div class="flex items-center gap-1.5 md:hidden">
+                        <button onclick="openMemberModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-[#F0F4FA] text-[#354152] border border-[#D5DFEC] text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-[#5E7EA7]"></i>
+                            <span id="mobile-member-count">12명</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 이름 검색 & 멤버 바로가기 -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-[#80A4AA] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="student-search-input"
+                            list="student-name-list"
+                            oninput="handleSearchInput(this.value)"
+                            placeholder="내 이름 검색 (제출 기록 & 개인 투두)..."
+                            class="w-full pl-9 pr-8 py-2 rounded-xl bg-white border border-[#D5DFEC] focus:border-[#5E7EA7] text-xs sm:text-sm font-bold text-[#354152] outline-none transition"
+                        />
+                        <datalist id="student-name-list"></datalist>
+                        <button
+                            id="clear-search-btn"
+                            onclick="clearSearch()"
+                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A90] hover:text-[#354152]"
+                            title="검색 지우기"
+                        >
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <button onclick="openMemberModal()" class="hidden md:flex px-3.5 py-2 rounded-xl bg-white hover:bg-[#F0F4FA] text-[#354152] border border-[#D5DFEC] text-xs font-bold items-center gap-1.5 shrink-0 transition">
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-[#5E7EA7]"></i>
+                        <span>참여자 <span id="desktop-member-count">12</span>명</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 빠른 멤버 칩 -->
+            <div id="quick-name-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- 다이어리 인덱스 탭 바 -->
+            <div id="subject-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+        </div>
+    </header>
+
+    <!-- 알림 토스트 배너 -->
+    <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#5E7EA7] text-white text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+        <span id="toast-text">저장되었습니다!</span>
+    </div>
+
+    <!-- 메인 스터디 보드 -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5"></main>
+
+    <!-- ========================================================== -->
+    <!-- 모달 1: 과제 제출 / 수정 및 운영자 확인 모달 -->
+    <!-- ========================================================== -->
+    <div id="submission-modal" class="hidden fixed inset-0 z-40 bg-[#354152]/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl border border-[#D5DFEC]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                <div class="flex items-center gap-2.5">
+                    <span id="sub-modal-emoji" class="text-2xl">🐰</span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="sub-modal-student-name" class="font-black text-base sm:text-lg text-[#354152]">학생 이름</h3>
+                            <span id="sub-modal-status-badge"></span>
+                        </div>
+                        <p id="sub-modal-task-info" class="text-xs font-bold text-[#6B7A90]">과목 · 날짜</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('submission-modal')" class="p-2 rounded-xl bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#5E7EA7]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 수정 모드 안내 & 삭제 버튼 -->
+            <div id="sub-edit-mode-banner" class="hidden p-3 rounded-2xl bg-[#D2CBE3]/35 border border-[#A299B8]/50 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#4E4663]">✏️ 이미 제출한 기록입니다. 수정하거나 삭제할 수 있어요.</span>
+                <button onclick="deleteStudentSubmission()" class="px-2.5 py-1 rounded-lg bg-[#A299B8] hover:bg-[#8A80A3] text-white text-[11px] font-extrabold shrink-0">
+                    게시물 삭제
+                </button>
+            </div>
+
+            <!-- 인증샷 업로드 -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-extrabold text-[#354152]">📸 과제 인증샷 (여러 장 가능)</label>
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-bold flex items-center gap-1 transition">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                        <span>사진 추가하기</span>
+                        <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden" />
+                    </label>
+                </div>
+                <div id="temp-photo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- 한 줄 메모 -->
+            <div class="space-y-1.5">
+                <label class="text-xs font-extrabold text-[#354152]">📝 학습 메모 / 소감</label>
+                <textarea id="sub-note-input" rows="2" placeholder="오늘 공부한 내용이나 질문할 점을 간단히 적어주세요!" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-medium text-[#354152] outline-none focus:border-[#5E7EA7]"></textarea>
+            </div>
+
+            <button onclick="saveStudentSubmission()" class="w-full py-3 rounded-2xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white font-extrabold text-sm transition">
+                <span id="save-sub-btn-text">과제 제출 완료하기</span>
+            </button>
+
+            <!-- 운영자 체크 및 피드백 구역 -->
+            <div id="operator-feedback-section" class="hidden pt-4 border-t border-[#EEF2F7] space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-[#354152]">✅ 운영진 확인 & 코멘트</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setSubmissionStatus('verified')" class="px-2.5 py-1 rounded-lg bg-[#80A4AA] hover:bg-[#6D9197] text-white text-xs font-extrabold">확인 도장</button>
+                        <button onclick="setSubmissionStatus('revision')" class="px-2.5 py-1 rounded-lg bg-[#A299B8] hover:bg-[#8E84A6] text-white text-xs font-extrabold">보완 요청</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                    <button onclick="appendQuickFeedback('👍 깔끔하게 잘했어요!')" class="px-2 py-1 rounded-lg bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#354152] text-[11px] font-bold">👍 잘했어요</button>
+                    <button onclick="appendQuickFeedback('✨ 오답 정리까지 완벽해요!')" class="px-2 py-1 rounded-lg bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#354152] text-[11px] font-bold">✨ 완벽해요</button>
+                    <button onclick="appendQuickFeedback('📸 다음 페이지도 추가로 올려주세요!')" class="px-2 py-1 rounded-lg bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#354152] text-[11px] font-bold">📸 추가 촬영</button>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="operator-feedback-input" placeholder="학생에게 남길 피드백 코멘트..." class="flex-1 px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold outline-none focus:border-[#5E7EA7]" />
+                    <button onclick="saveOperatorFeedback()" class="px-3.5 py-2 rounded-xl bg-[#80A4AA] hover:bg-[#6D9197] text-white text-xs font-extrabold shrink-0">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- 모달 2: 새 공지 올리기 / 수정 모달 -->
+    <!-- ========================================================== -->
+    <div id="new-notice-modal" class="hidden fixed inset-0 z-40 bg-[#354152]/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl border border-[#D5DFEC]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                <h3 id="notice-modal-title" class="font-black text-base sm:text-lg text-[#354152] flex items-center gap-2">
+                    <span class="text-lg">📢</span><span>새 과제 공지 올리기</span>
+                </h3>
+                <button onclick="closeModal('new-notice-modal')" class="p-2 rounded-xl bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#5E7EA7]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">과목 선택</label>
+                    <select id="notice-subject-input" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold text-[#354152] outline-none focus:border-[#5E7EA7]"></select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">제출 마감일</label>
+                    <input type="text" id="notice-deadline-input" placeholder="예: 12/18(금) 밤 11시" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold text-[#354152] outline-none focus:border-[#5E7EA7]" />
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-extrabold text-[#354152]">공지 제목</label>
+                <input type="text" id="notice-title-input" placeholder="예: 영어 독해 프린트 3~4쪽 풀고 인증하기" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-bold text-[#354152] outline-none focus:border-[#5E7EA7]" />
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-extrabold text-[#354152]">상세 안내 내용</label>
+                <textarea id="notice-content-input" rows="3" placeholder="풀이 방법이나 주의사항을 자유롭게 적어주세요." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-medium text-[#354152] outline-none focus:border-[#5E7EA7]"></textarea>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-extrabold text-[#354152]">📎 문제지 사진 / PDF 파일 첨부</label>
+                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-[#EEF2F7] hover:bg-[#DFE6F0] text-[#354152] text-xs font-bold">
+                        + 파일 선택
+                        <input type="file" multiple onchange="handleNoticeAttachment(event)" class="hidden" />
+                    </label>
+                </div>
+                <div id="notice-attachment-preview" class="space-y-1.5"></div>
+            </div>
+
+            <button onclick="saveNotice()" class="w-full py-3 rounded-2xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white font-extrabold text-sm transition">
+                공지사항 저장하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- 모달 3: 새 날짜 제출처 만들기 모달 -->
+    <!-- ========================================================== -->
+    <div id="new-task-modal" class="hidden fixed inset-0 z-40 bg-[#354152]/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#D5DFEC]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                <h3 class="font-black text-base sm:text-lg text-[#354152]">📅 새 날짜 제출처 만들기</h3>
+                <button onclick="closeModal('new-task-modal')" class="p-2 rounded-xl bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#5E7EA7]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">과목</label>
+                    <select id="new-task-subject" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold text-[#354152] outline-none focus:border-[#5E7EA7]"></select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">날짜 라벨</label>
+                    <input type="text" id="new-task-date" placeholder="예: 12월 14일 (월)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-bold text-[#354152] outline-none focus:border-[#5E7EA7]" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">과제 제목</label>
+                    <input type="text" id="new-task-title" placeholder="예: 단어 암기 테스트 & 오답노트" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-bold text-[#354152] outline-none focus:border-[#5E7EA7]" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-extrabold text-[#354152]">마감 기한 (선택)</label>
+                    <input type="text" id="new-task-deadline" placeholder="예: 오늘 밤 10시까지" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs sm:text-sm font-bold text-[#354152] outline-none focus:border-[#5E7EA7]" />
+                </div>
+            </div>
+
+            <button onclick="createNewTask()" class="w-full py-3 rounded-2xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white font-extrabold text-sm transition">
+                제출처 생성하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- 모달 4: 참여자 명단 & 과목 & 초기화 관리 모달 -->
+    <!-- ========================================================== -->
+    <div id="member-modal" class="hidden fixed inset-0 z-40 bg-[#354152]/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl border border-[#D5DFEC]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                <h3 class="font-black text-base sm:text-lg text-[#354152]">👥 참여자 및 스터디 설정</h3>
+                <button onclick="closeModal('member-modal')" class="p-2 rounded-xl bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#5E7EA7]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 새 참여자 추가 -->
+            <div class="space-y-2">
+                <p class="text-xs font-extrabold text-[#354152]">새 참여자 추가하기</p>
+                <div class="flex gap-2">
+                    <select id="new-member-emoji" class="px-2.5 py-2 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-base outline-none">
+                        <option value="🐰">🐰</option>
+                        <option value="🐱">🐱</option>
+                        <option value="🐹">🐹</option>
+                        <option value="🦊">🦊</option>
+                        <option value="🐶">🐶</option>
+                        <option value="🐥">🐥</option>
+                        <option value="🐻">🐻</option>
+                        <option value="🐼">🐼</option>
+                        <option value="🐨">🐨</option>
+                        <option value="🐯">🐯</option>
+                        <option value="🐧">🐧</option>
+                        <option value="🦄">🦄</option>
+                    </select>
+                    <input type="text" id="new-member-name" placeholder="새 친구 이름 입력" class="flex-1 px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold outline-none focus:border-[#5E7EA7]" />
+                    <button onclick="addNewMember()" class="px-4 py-2 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-extrabold shrink-0">추가</button>
+                </div>
+                <div id="member-manage-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2"></div>
+            </div>
+
+            <!-- 과목 관리 구역 -->
+            <div class="pt-4 border-t border-[#EEF2F7] space-y-2">
+                <p class="text-[11px] font-extrabold text-[#6B7A90]">과목 탭 관리 (추가 / 삭제)</p>
+                <div class="flex gap-2">
+                    <input type="text" id="new-subject-input-modal" placeholder="새 과목명 (예: 한국사)" class="flex-1 px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#D5DFEC] text-xs font-bold outline-none focus:border-[#5E7EA7]" />
+                    <button onclick="addNewSubjectFromModal()" class="px-3.5 py-2 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-extrabold shrink-0">
+                        + 추가
+                    </button>
+                </div>
+                <div id="subject-manage-list" class="flex flex-wrap gap-1.5 pt-1">
+                    <!-- JS 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 데이터 초기화 구역 -->
+            <div class="pt-4 border-t border-[#EEF2F7] space-y-2">
+                <p class="text-[11px] font-extrabold text-[#6B7A90]">데이터 초기화 (새 학기 / 새 프로젝트 시작용)</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="resetSubmissionsOnly()" class="py-2.5 px-3 rounded-xl bg-[#AEC2E8]/25 hover:bg-[#AEC2E8]/40 text-[#354152] border border-[#AEC2E8] text-xs font-extrabold transition">
+                        🧹 제출 내역만 비우기
+                    </button>
+                    <button onclick="resetAllProjectData()" class="py-2.5 px-3 rounded-xl bg-[#D2CBE3]/35 hover:bg-[#D2CBE3]/55 text-[#4E4663] border border-[#A299B8] text-xs font-extrabold transition">
+                        🗑️ 공지·제출처 모두 비우기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- 모달 5: 인증샷 / 문제지 전체화면 확대 보기 (Lightbox) -->
+    <!-- ========================================================== -->
+    <div id="lightbox-modal" onclick="closeModal('lightbox-modal')" class="hidden fixed inset-0 z-50 bg-[#354152]/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <button onclick="closeModal('lightbox-modal')" class="fixed top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="확대 이미지" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JavaScript 애플리케이션 로직 (실시간 클라우드 동기화 포함) -->
+    <!-- ========================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. 초기 기본 참여자 명단 (예시 공지/과제/제출 내역은 모두 깨끗이 비워둠)
+        const defaultStudents = [
+            { id: 's1', name: '승아', emoji: '🐰', order: 1 },
+            { id: 's2', name: '지선', emoji: '🐱', order: 2 },
+            { id: 's3', name: '조혜원', emoji: '🐹', order: 3 },
+            { id: 's4', name: '김혜원', emoji: '🦊', order: 4 },
+            { id: 's5', name: '혜진', emoji: '🐶', order: 5 },
+            { id: 's6', name: '예원', emoji: '🐥', order: 6 },
+            { id: 's7', name: '은서', emoji: '🐻', order: 7 },
+            { id: 's8', name: '준희', emoji: '🐼', order: 8 },
+            { id: 's9', name: '다은', emoji: '🐨', order: 9 },
+            { id: 's10', name: '태연', emoji: '🐯', order: 10 },
+            { id: 's11', name: '희원', emoji: '🐧', order: 11 },
+            { id: 's12', name: '채원', emoji: '🦄', order: 12 }
+        ];
+
+        const defaultSubjects = ['영어', '수학', '사회', '국어', '과학'];
+
+        // 요청하신 팔레트(#80A4AA, #D2CBE3, #A299B8, #8FB7D8, #5E7EA7, #AEC2E8) 기반 과목 배지 스타일
+        const subjectMeta = {
+            '영어': { icon: 'ENG', bg: 'bg-[#8FB7D8]/25', text: 'text-[#3B5E7E]', border: 'border-[#8FB7D8]' },
+            '수학': { icon: 'MATH', bg: 'bg-[#D2CBE3]/45', text: 'text-[#554B70]', border: 'border-[#A299B8]' },
+            '사회': { icon: 'SOC', bg: 'bg-[#80A4AA]/25', text: 'text-[#395D63]', border: 'border-[#80A4AA]' },
+            '국어': { icon: 'KOR', bg: 'bg-[#AEC2E8]/35', text: 'text-[#3D5582]', border: 'border-[#AEC2E8]' },
+            '과학': { icon: 'SCI', bg: 'bg-[#5E7EA7]/20', text: 'text-[#375173]', border: 'border-[#5E7EA7]' }
+        };
+
+        function getSubjectMeta(subj) {
+            if (subjectMeta[subj]) return subjectMeta[subj];
+            return {
+                icon: subj.slice(0, 3).toUpperCase(),
+                bg: 'bg-[#A299B8]/25',
+                text: 'text-[#4E4663]',
+                border: 'border-[#A299B8]'
+            };
+        }
+
+        // 메모리 상태 배열 (초기화 상태: 빈 배열로 시작)
+        let students = [...defaultStudents];
+        let subjectList = [...defaultSubjects];
+        let tasks = [];
+        let submissions = [];
+        let notices = [];
+        let personalTodos = [];
+
+        // 브라우저 영구 저장소(localStorage) 백업 & 복원 유틸리티 (오프라인/깃허브 단독 배포 시 기록 유지)
+        const LOCAL_STORAGE_KEY = 'wooriban_1st_study_data_v1';
+
+        function saveToLocalStorage() {
+            try {
+                const data = {
+                    students,
+                    subjectList,
+                    tasks,
+                    submissions,
+                    notices,
+                    personalTodos
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('로컬 저장소 용량 제한 또는 접근 불가:', e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.students) && data.students.length > 0) students = data.students;
+                if (Array.isArray(data.subjectList) && data.subjectList.length > 0) subjectList = data.subjectList;
+                if (Array.isArray(data.tasks)) tasks = data.tasks;
+                if (Array.isArray(data.submissions)) submissions = data.submissions;
+                if (Array.isArray(data.notices)) notices = data.notices;
+                if (Array.isArray(data.personalTodos)) personalTodos = data.personalTodos;
+            } catch (e) {
+                console.warn('로컬 저장소 불러오기 실패:', e);
+            }
+        }
+
+        // 클라우드 연결 상태
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudReady = false;
+
+        // 현재 UI 상태
+        let activeSubject = '공지';
+        let activeTaskId = '';
+        let searchQuery = '';
+        let activeTodoSubject = '전체';
+        let activeArchiveSubject = '전체';
+        let modalContext = { taskId: null, studentId: null, tempPhotos: [] };
+        let tempNoticeAttachments = [];
+        let editingNoticeId = null;
+
+        // ==========================================================
+        // 클라우드 데이터베이스 연결 및 실시간 동기화
+        // ==========================================================
+        function getPublicCol(colName) {
+            return collection(db, 'artifacts', appId, 'public', 'data', colName);
+        }
+
+        function getPublicDoc(colName, docId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+        }
+
+        function updateSyncBadge(status) {
+            const badge = document.getElementById('sync-status-badge');
+            if (!badge) return;
+            if (status === 'connected') {
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#80A4AA]/20 text-[#395D63] border border-[#80A4AA]/50 flex items-center gap-1';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#80A4AA]"></span> 실시간 동기화';
+            } else if (status === 'local') {
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EEF2F7] text-[#6B7A90] border border-[#D5DFEC] flex items-center gap-1';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#6B7A90]"></span> 로컬 모드';
+            }
+        }
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncBadge('local');
+                    renderApp();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                isCloudReady = true;
+                updateSyncBadge('connected');
+
+                // 최초 접근 시 참여자 명단만 비어있다면 기본 12명만 등록
+                const stuSnap = await getDocs(getPublicCol('students'));
+                if (stuSnap.empty) {
+                    for (const s of defaultStudents) {
+                        await setDoc(getPublicDoc('students', s.id), s);
+                    }
+                }
+
+                // 최초 접근 시 과목 목록이 비어있다면 기본 과목 등록
+                const subjSnap = await getDocs(getPublicCol('subjects'));
+                if (subjSnap.empty) {
+                    for (let i = 0; i < defaultSubjects.length; i++) {
+                        const name = defaultSubjects[i];
+                        await setDoc(getPublicDoc('subjects', `subj_${i + 1}`), { id: `subj_${i + 1}`, name, order: i + 1 });
+                    }
+                }
+
+                // 실시간 구독 시작 (5개 컬렉션)
+                onSnapshot(getPublicCol('subjects'), (snap) => {
+                    const list = snap.docs.map(d => d.data()).sort((a, b) => (a.order || 99) - (b.order || 99));
+                    if (list.length > 0) {
+                        subjectList = list.map(item => item.name);
+                    }
+                    renderApp();
+                    renderSubjectManageList();
+                }, (err) => console.error('subjects sync error:', err));
+
+                onSnapshot(getPublicCol('students'), (snap) => {
+                    const list = snap.docs.map(d => d.data());
+                    if (list.length > 0) {
+                        students = list.sort((a, b) => (a.order || 99) - (b.order || 99));
+                    }
+                    renderApp();
+                }, (err) => console.error('students sync error:', err));
+
+                onSnapshot(getPublicCol('tasks'), (snap) => {
+                    tasks = snap.docs.map(d => d.data()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    if (activeSubject !== '공지' && !tasks.some(t => t.id === activeTaskId && t.subject === activeSubject)) {
+                        const firstForSubj = tasks.find(t => t.subject === activeSubject);
+                        activeTaskId = firstForSubj ? firstForSubj.id : '';
+                    }
+                    renderApp();
+                }, (err) => console.error('tasks sync error:', err));
+
+                onSnapshot(getPublicCol('submissions'), (snap) => {
+                    submissions = snap.docs.map(d => d.data());
+                    renderApp();
+                }, (err) => console.error('submissions sync error:', err));
+
+                onSnapshot(getPublicCol('notices'), (snap) => {
+                    notices = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderApp();
+                }, (err) => console.error('notices sync error:', err));
+
+                onSnapshot(getPublicCol('personalTodos'), (snap) => {
+                    personalTodos = snap.docs.map(d => d.data()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderApp();
+                }, (err) => console.error('personalTodos sync error:', err));
+
+            } catch (err) {
+                console.error('Cloud init failed, falling back to local:', err);
+                updateSyncBadge('local');
+                renderApp();
+            }
+        }
+
+        // ==========================================================
+        // 이미지 자동 압축 유틸리티 (태블릿 고화질 사진 최적화)
+        // ==========================================================
+        function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================================
+        // 공통 유틸리티 & UI 렌더링
+        // ==========================================================
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            const text = document.getElementById('toast-text');
+            if (!banner || !text) return;
+            text.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2600);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function openLightbox(src) {
+            const img = document.getElementById('lightbox-img');
+            if (img) img.src = src;
+            openModal('lightbox-modal');
+        }
+
+        function getSubmission(taskId, studentId) {
+            return submissions.find(s => s.taskId === taskId && s.studentId === studentId);
+        }
+
+        function getLatestDeadlineForSubject(subj) {
+            const related = notices.filter(n => n.subject === subj && n.deadline);
+            return related.length > 0 ? related[0] : null;
+        }
+
+        function renderHeaderControls() {
+            const mCount = document.getElementById('mobile-member-count');
+            const dCount = document.getElementById('desktop-member-count');
+            if (mCount) mCount.textContent = `${students.length}명`;
+            if (dCount) dCount.textContent = `${students.length}`;
+
+            const datalist = document.getElementById('student-name-list');
+            if (datalist) {
+                datalist.innerHTML = students.map(s => `<option value="${s.name}"></option>`).join('');
+            }
+
+            const chipsContainer = document.getElementById('quick-name-chips');
+            if (chipsContainer) {
+                chipsContainer.innerHTML = `
+                    <span class="text-[11px] font-bold text-[#6B7A90] shrink-0 mr-1">멤버:</span>
+                    ${students.map(s => {
+                        const isSelected = searchQuery.trim() === s.name;
+                        return `
+                            <button
+                                onclick="selectQuickName('${s.name}')"
+                                class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 flex items-center gap-1 border transition ${
+                                    isSelected
+                                        ? 'bg-[#5E7EA7] text-white border-[#5E7EA7]'
+                                        : 'bg-white hover:bg-[#EEF2F7] text-[#4B586E] border-[#DCE3EE]'
+                                }"
+                            >
+                                <span>${s.emoji}</span>
+                                <span>${s.name}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                `;
+            }
+
+            const tabsContainer = document.getElementById('subject-tabs-container');
+            if (tabsContainer) {
+                const tabs = ['공지', ...subjectList];
+                tabsContainer.innerHTML = tabs.map(subj => {
+                    const isActive = activeSubject === subj && !searchQuery.trim();
+                    if (subj === '공지') {
+                        return `
+                            <button
+                                onclick="switchSubject('공지')"
+                                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shrink-0 border transition ${
+                                    isActive
+                                        ? 'bg-[#D2CBE3] text-[#354152] border-[#A299B8] shadow-2xs'
+                                        : 'bg-white hover:bg-[#F5F7FB] text-[#55637A] border-[#DCE3EE]'
+                                }"
+                            >
+                                <span>📌 공지보드</span>
+                                <span class="px-1.5 py-0.2 rounded-md text-[10px] ${isActive ? 'bg-[#5E7EA7] text-white' : 'bg-[#EEF2F7] text-[#5E7EA7]'}">${notices.length}</span>
+                            </button>
+                        `;
+                    }
+                    const meta = getSubjectMeta(subj);
+                    const taskCount = tasks.filter(t => t.subject === subj).length;
+                    return `
+                        <button
+                            onclick="switchSubject('${subj}')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shrink-0 border transition ${
+                                isActive
+                                    ? 'bg-[#5E7EA7] text-white border-[#5E7EA7] shadow-2xs'
+                                    : 'bg-white hover:bg-[#F5F7FB] text-[#55637A] border-[#DCE3EE]'
+                            }"
+                        >
+                            <span class="text-[10px] px-1.5 py-0.5 rounded font-black tracking-wider ${isActive ? 'bg-white/20 text-white' : 'bg-[#EEF2F7] text-[#5E7EA7]'}">${meta.icon}</span>
+                            <span>${subj}</span>
+                            ${taskCount > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-[#EEF2F7] text-[#5E7EA7]'}">${taskCount}</span>` : ''}
+                        </button>
+                    `;
+                }).join('') + `
+                    <button
+                        onclick="promptAddSubject()"
+                        title="새 과목 탭 추가하기"
+                        class="px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0 border border-dashed border-[#8FB7D8] bg-white/80 hover:bg-white text-[#5E7EA7] hover:text-[#354152] transition"
+                    >
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>과목 추가</span>
+                    </button>
+                `;
+            }
+
+            syncSubjectSelectOptions();
+        }
+
+        function syncSubjectSelectOptions() {
+            const noticeSel = document.getElementById('notice-subject-input');
+            if (noticeSel) {
+                const prev = noticeSel.value;
+                noticeSel.innerHTML = subjectList.map(s => `<option value="${s}">${s}</option>`).join('') + `<option value="전체">📌 전체 공지</option>`;
+                if (prev && (subjectList.includes(prev) || prev === '전체')) noticeSel.value = prev;
+            }
+            const taskSel = document.getElementById('new-task-subject');
+            if (taskSel) {
+                const prev = taskSel.value;
+                taskSel.innerHTML = subjectList.map(s => `<option value="${s}">${s}</option>`).join('');
+                if (prev && subjectList.includes(prev)) taskSel.value = prev;
+            }
+        }
+
+        function renderApp() {
+            if (!isCloudReady) {
+                saveToLocalStorage();
+            }
+            renderHeaderControls();
+            const main = document.getElementById('main-content');
+            if (!main) return;
+
+            if (searchQuery.trim()) {
+                renderSearchResultsView(main);
+            } else if (activeSubject === '공지') {
+                renderNoticeBoardView(main);
+            } else {
+                renderSubjectWorkspaceView(main);
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================================
+        // 뷰 1: 개인 멤버별 투두리스트 & 제출 기록 검색 화면
+        // ==========================================================
+        function renderSearchResultsView(container) {
+            const q = searchQuery.trim();
+            const matchedStudents = students.filter(s => s.name.includes(q));
+            const exactStudent = students.find(s => s.name === q) || (matchedStudents.length === 1 ? matchedStudents[0] : null);
+            const targetName = exactStudent ? exactStudent.name : q;
+            const targetKey = exactStudent ? exactStudent.id : `name_${q}`;
+
+            const myTodos = personalTodos.filter(t => t.ownerKey === targetKey || t.ownerName === targetName);
+            const filteredTodos = activeTodoSubject === '전체'
+                ? myTodos
+                : myTodos.filter(t => t.subject === activeTodoSubject);
+            const completedTodoCount = myTodos.filter(t => t.done).length;
+
+            const mySubmissions = submissions
+                .filter(sub => {
+                    const stu = students.find(s => s.id === sub.studentId);
+                    return stu && stu.name.includes(q);
+                })
+                .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+            const filteredSubmissions = activeArchiveSubject === '전체'
+                ? mySubmissions
+                : mySubmissions.filter(sub => {
+                    const task = tasks.find(t => t.id === sub.taskId);
+                    return task && task.subject === activeArchiveSubject;
+                });
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- 상단 개인 스터디 헤더 -->
+                    <div class="bg-white rounded-2xl p-5 border border-[#DCE3EE] shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-[#D2CBE3]/50 border border-[#A299B8] flex items-center justify-center text-2xl shrink-0">
+                                ${exactStudent ? exactStudent.emoji : '📒'}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="font-black text-lg sm:text-xl text-[#354152]">${targetName}님의 개인 스터디 보드</h2>
+                                    <span class="px-2 py-0.5 rounded-md bg-[#EEF2F7] text-[#5E7EA7] text-[11px] font-bold">투두 ${completedTodoCount}/${myTodos.length}</span>
+                                </div>
+                                <p class="text-xs text-[#6B7A90] mt-0.5">나만의 오늘 할 일(To-Do)을 체크하고 지금까지 올린 인증 기록을 모아볼 수 있어요.</p>
+                            </div>
+                        </div>
+                        <button onclick="clearSearch()" class="px-3.5 py-2 rounded-xl bg-[#F2F5FA] hover:bg-[#5E7EA7] text-[#354152] hover:text-white border border-[#DCE3EE] text-xs font-extrabold self-start sm:self-auto transition">
+                            ← 전체 보드로 돌아가기
+                        </button>
+                    </div>
+
+                    <!-- 2단 그리드: 왼쪽 개인 투두리스트 / 오른쪽 내 과제 인증 기록 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <!-- 왼쪽: 개인별 투두리스트 -->
+                        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-[#DCE3EE] shadow-2xs space-y-4">
+                            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-[#5E7EA7] text-white text-[10px] font-black">MY TO-DO</span>
+                                    <h3 class="font-black text-base text-[#354152]">${targetName}의 개인 투두리스트</h3>
+                                </div>
+                                <span class="text-xs font-extrabold text-[#80A4AA]">
+                                    ${myTodos.length > 0 ? `${Math.round((completedTodoCount / myTodos.length) * 100)}% 달성` : '새 할 일 등록'}
+                                </span>
+                            </div>
+
+                            <!-- 할 일 입력 폼 -->
+                            <div class="p-3 rounded-xl bg-[#FAF9F6] border border-[#DCE3EE] space-y-2">
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <select id="personal-todo-subject" class="px-2.5 py-2 rounded-lg bg-white border border-[#D5DFEC] text-xs font-extrabold text-[#354152] outline-none shrink-0">
+                                        ${subjectList.map(s => `<option value="${s}" ${activeTodoSubject === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                        <option value="기타" ${activeTodoSubject === '기타' ? 'selected' : ''}>기타</option>
+                                    </select>
+                                    <input
+                                        type="text"
+                                        id="personal-todo-input"
+                                        onkeydown="if(event.key==='Enter') addPersonalTodo('${targetKey}', '${targetName}')"
+                                        placeholder="예: 영단어 Day 15 암기, 수학 오답 5문제 풀기"
+                                        class="flex-1 px-3 py-2 rounded-lg bg-white border border-[#D5DFEC] focus:border-[#5E7EA7] text-xs sm:text-sm font-bold text-[#354152] outline-none"
+                                    />
+                                    <button
+                                        onclick="addPersonalTodo('${targetKey}', '${targetName}')"
+                                        class="px-4 py-2 rounded-lg bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-extrabold shrink-0 transition"
+                                    >
+                                        + 추가
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 과목별 필터 칩 -->
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                ${['전체', ...subjectList, '기타'].map(subj => {
+                                    const active = activeTodoSubject === subj;
+                                    return `
+                                        <button
+                                            onclick="setTodoSubjectFilter('${subj}')"
+                                            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 border transition ${
+                                                active
+                                                    ? 'bg-[#5E7EA7] text-white border-[#5E7EA7]'
+                                                    : 'bg-[#FAF9F6] hover:bg-[#EEF2F7] text-[#55637A] border-[#DCE3EE]'
+                                            }"
+                                        >
+                                            ${subj}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <!-- 투두리스트 항목 목록 -->
+                            ${filteredTodos.length === 0 ? `
+                                <div class="py-10 px-4 text-center rounded-xl bg-[#FAF9F6] border border-dashed border-[#8FB7D8] space-y-1.5">
+                                    <p class="text-base font-bold text-[#55637A]">아직 등록된 할 일이 없어요</p>
+                                    <p class="text-xs text-[#6B7A90]">위 입력창에 오늘 끝낼 공부 목표를 적고 [+ 추가]를 눌러보세요!</p>
+                                </div>
+                            ` : `
+                                <div class="space-y-2">
+                                    ${filteredTodos.map(todo => {
+                                        const meta = getSubjectMeta(todo.subject || '기타');
+                                        return `
+                                            <div class="p-3 rounded-xl border transition flex items-center justify-between gap-2.5 ${
+                                                todo.done
+                                                    ? 'bg-[#80A4AA]/15 border-[#80A4AA]/50'
+                                                    : 'bg-white hover:bg-[#FAF9F6] border-[#DCE3EE]'
+                                            }">
+                                                <button
+                                                    onclick="togglePersonalTodo('${todo.id}')"
+                                                    class="flex items-center gap-2.5 flex-1 text-left min-w-0"
+                                                >
+                                                    <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black shrink-0 border transition ${
+                                                        todo.done
+                                                            ? 'bg-[#80A4AA] border-[#80A4AA] text-white'
+                                                            : 'bg-white border-[#8FB7D8] text-transparent'
+                                                    }">✓</span>
+                                                    <span class="px-2 py-0.5 rounded ${meta.bg} ${meta.text} text-[10px] font-black shrink-0">${todo.subject || '기타'}</span>
+                                                    <span class="text-xs sm:text-sm font-bold truncate ${
+                                                        todo.done ? 'line-through text-[#6B7A90]' : 'text-[#354152]'
+                                                    }">${todo.text}</span>
+                                                </button>
+                                                <button
+                                                    onclick="deletePersonalTodo('${todo.id}')"
+                                                    class="p-1.5 rounded-lg text-[#9AA6B8] hover:text-[#554B70] hover:bg-[#D2CBE3]/40 shrink-0 transition"
+                                                    title="할 일 삭제"
+                                                >
+                                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- 오른쪽: 지금까지 제출한 과제 인증 내역 -->
+                        <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-[#DCE3EE] shadow-2xs space-y-4">
+                            <div class="flex items-center justify-between pb-3 border-b border-[#EEF2F7]">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-[#D2CBE3] text-[#354152] text-[10px] font-black">ARCHIVE</span>
+                                    <h3 class="font-black text-base text-[#354152]">제출한 과제 기록 (${filteredSubmissions.length}${activeArchiveSubject !== '전체' ? ` / 전체 ${mySubmissions.length}` : ''}건)</h3>
+                                </div>
+                            </div>
+
+                            <!-- 제출 기록 과목별 필터 칩 -->
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                ${['전체', ...subjectList].map(subj => {
+                                    const active = activeArchiveSubject === subj;
+                                    const count = subj === '전체'
+                                        ? mySubmissions.length
+                                        : mySubmissions.filter(sub => {
+                                            const t = tasks.find(item => item.id === sub.taskId);
+                                            return t && t.subject === subj;
+                                        }).length;
+                                    return `
+                                        <button
+                                            onclick="setArchiveSubjectFilter('${subj}')"
+                                            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 border transition flex items-center gap-1 ${
+                                                active
+                                                    ? 'bg-[#5E7EA7] text-white border-[#5E7EA7]'
+                                                    : 'bg-[#FAF9F6] hover:bg-[#EEF2F7] text-[#55637A] border-[#DCE3EE]'
+                                            }"
+                                        >
+                                            <span>${subj}</span>
+                                            <span class="px-1 rounded text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-[#EEF2F7] text-[#5E7EA7]'}">${count}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${filteredSubmissions.length === 0 ? `
+                                <div class="py-10 px-4 text-center rounded-xl bg-[#FAF9F6] border border-dashed border-[#8FB7D8] space-y-1.5">
+                                    <p class="text-base font-bold text-[#55637A]">${activeArchiveSubject === '전체' ? '아직 제출한 과제 인증샷이 없어요' : `${activeArchiveSubject} 과목에 제출한 기록이 없어요`}</p>
+                                    <p class="text-xs text-[#6B7A90]">상단 과목 탭에서 날짜를 선택해 인증샷을 올리면 이곳에 자동으로 모입니다.</p>
+                                </div>
+                            ` : `
+                                <div class="space-y-3">
+                                    ${filteredSubmissions.map(sub => {
+                                        const task = tasks.find(t => t.id === sub.taskId);
+                                        const stu = students.find(s => s.id === sub.studentId);
+                                        const subj = task ? task.subject : '과목';
+                                        const meta = getSubjectMeta(subj);
+                                        return `
+                                            <div
+                                                onclick="openSubmissionModal('${sub.taskId}', '${sub.studentId}')"
+                                                class="p-4 rounded-xl border border-[#DCE3EE] hover:border-[#5E7EA7] bg-[#FAF9F6] hover:bg-white cursor-pointer transition space-y-2.5"
+                                            >
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="px-2 py-0.5 rounded ${meta.bg} ${meta.text} text-[11px] font-black">${subj}</span>
+                                                        <span class="font-black text-xs sm:text-sm text-[#354152]">${task ? `${task.dateLabel} · ${task.title}` : '삭제된 제출처'}</span>
+                                                    </div>
+                                                    <span class="text-[11px] font-extrabold ${
+                                                        sub.status === 'verified' ? 'text-[#395D63]' : sub.status === 'revision' ? 'text-[#554B70]' : 'text-[#5E7EA7]'
+                                                    }">
+                                                        ${sub.status === 'verified' ? '✅ 확인완료' : sub.status === 'revision' ? '🔄 보완요청' : '제출됨'}
+                                                    </span>
+                                                </div>
+
+                                                ${sub.photos && sub.photos.length > 0 ? `
+                                                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                                                        ${sub.photos.map(src => `
+                                                            <img src="${src}" class="w-20 h-20 rounded-lg object-cover border border-[#DCE3EE] shrink-0" />
+                                                        `).join('')}
+                                                    </div>
+                                                ` : ''}
+
+                                                ${sub.note ? `<p class="text-xs text-[#55637A] font-medium">📝 ${sub.note}</p>` : ''}
+                                                ${sub.feedback ? `<p class="text-xs text-[#395D63] font-bold bg-[#80A4AA]/15 px-2.5 py-1.5 rounded-lg border border-[#80A4AA]/40">💬 운영진 코멘트: ${sub.feedback}</p>` : ''}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 뷰 2: 공지사항 게시판 (소프트 라벤더 & 스카이 메모지 스타일)
+        // ==========================================================
+        function renderNoticeBoardView(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-[#DCE3EE] shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#D2CBE3]/60 text-[#354152] text-xs font-extrabold">
+                                <span>STUDY NOTICE</span>
+                            </div>
+                            <h2 class="font-black text-xl sm:text-2xl text-[#354152]">오늘 해야 할 과제 & 문제지 안내</h2>
+                            <p class="text-xs sm:text-sm text-[#6B7A90]">마감일과 첨부된 문제지를 확인하고 바로 과목 탭으로 이동해 인증샷을 남겨주세요.</p>
+                        </div>
+                        <button onclick="openNewNoticeModal()" class="px-4 py-3 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>새 공지 메모 붙이기</span>
+                        </button>
+                    </div>
+
+                    ${notices.length === 0 ? `
+                        <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-[#8FB7D8] space-y-3">
+                            <div class="text-xl sm:text-2xl font-bold text-[#55637A]">아직 붙어있는 공지 메모가 없어요</div>
+                            <p class="text-xs sm:text-sm text-[#6B7A90]">우측 상단 <strong>[새 공지 메모 붙이기]</strong> 버튼을 눌러 첫 과제 안내와 마감일을 적어보세요.</p>
+                            <button onclick="openNewNoticeModal()" class="px-5 py-2.5 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-bold transition">
+                                + 첫 공지 작성하기
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+                            ${notices.map(notice => {
+                                const meta = notice.subject === '전체'
+                                    ? { icon: 'ALL', bg: 'bg-[#EEF2F7]', text: 'text-[#354152]' }
+                                    : getSubjectMeta(notice.subject);
+                                return `
+                                    <div class="tape-top bg-white rounded-2xl p-5 pt-6 border border-[#DCE3EE] shadow-2xs flex flex-col justify-between space-y-4">
+                                        <div class="space-y-3">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="px-2.5 py-1 rounded-lg ${meta.bg} ${meta.text} text-xs font-black">${notice.subject}</span>
+                                                    ${notice.deadline ? `
+                                                        <button onclick="openEditNoticeModal('${notice.id}')" title="클릭하여 마감일 수정" class="px-2.5 py-1 rounded-lg bg-[#D2CBE3]/45 hover:bg-[#D2CBE3]/70 border border-[#A299B8] text-[#4E4663] text-xs font-extrabold flex items-center gap-1 transition">
+                                                            <span>⏰ 마감 · ${notice.deadline}</span>
+                                                        </button>
+                                                    ` : ''}
+                                                </div>
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <button onclick="openEditNoticeModal('${notice.id}')" class="px-2.5 py-1 rounded-lg bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#55637A] text-xs font-bold flex items-center gap-1 transition">
+                                                        <i data-lucide="pencil" class="w-3 h-3"></i>
+                                                        <span>수정</span>
+                                                    </button>
+                                                    <button onclick="deleteNotice('${notice.id}')" class="p-1.5 rounded-lg bg-[#F2F5FA] hover:bg-[#D2CBE3]/40 text-[#6B7A90] hover:text-[#4E4663] transition" title="공지 삭제">
+                                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <h3 class="font-black text-base sm:text-lg text-[#354152]">${notice.title}</h3>
+                                                <p class="text-xs sm:text-sm text-[#55637A] whitespace-pre-line mt-1.5 leading-relaxed">${notice.content || ''}</p>
+                                            </div>
+
+                                            ${notice.attachments && notice.attachments.length > 0 ? `
+                                                <div class="space-y-2 pt-1">
+                                                    <p class="text-[11px] font-bold text-[#6B7A90]">첨부 자료 (${notice.attachments.length})</p>
+                                                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                                        ${notice.attachments.map(att => {
+                                                            if (att.isImage) {
+                                                                return `
+                                                                    <div onclick="openLightbox('${att.dataUrl}')" class="relative group cursor-pointer rounded-xl overflow-hidden border border-[#DCE3EE] h-28 bg-[#FAF9F6]">
+                                                                        <img src="${att.dataUrl}" alt="${att.name}" class="w-full h-full object-cover" />
+                                                                        <div class="absolute inset-0 bg-[#354152]/30 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition">확대 보기</div>
+                                                                    </div>
+                                                                `;
+                                                            }
+                                                            return `
+                                                                <a href="${att.dataUrl}" download="${att.name}" class="p-3 rounded-xl bg-[#FAF9F6] hover:bg-[#F2F5FA] border border-[#DCE3EE] flex flex-col justify-between h-28 transition">
+                                                                    <i data-lucide="file-text" class="w-5 h-5 text-[#5E7EA7]"></i>
+                                                                    <span class="text-xs font-bold text-[#354152] line-clamp-2 break-all">${att.name}</span>
+                                                                </a>
+                                                            `;
+                                                        }).join('')}
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+
+                                        ${notice.subject !== '전체' ? `
+                                            <button onclick="switchSubject('${notice.subject}')" class="w-full py-2.5 rounded-xl bg-[#F2F5FA] hover:bg-[#5E7EA7] text-[#354152] hover:text-white border border-[#DCE3EE] text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                                <span>${notice.subject} 제출처로 이동</span>
+                                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 뷰 3: 과목별 과제 제출처 & 마감일 & 체크리스트 보드
+        // ==========================================================
+        function renderSubjectWorkspaceView(container) {
+            const subj = activeSubject;
+            const meta = getSubjectMeta(subj);
+            const subjTasks = tasks.filter(t => t.subject === subj);
+            const currentTask = subjTasks.find(t => t.id === activeTaskId) || subjTasks[subjTasks.length - 1] || null;
+            if (currentTask && activeTaskId !== currentTask.id) {
+                activeTaskId = currentTask.id;
+            }
+
+            const linkedNotice = getLatestDeadlineForSubject(subj);
+            const activeDeadlineText = (currentTask && currentTask.deadline) || (linkedNotice && linkedNotice.deadline) || '';
+
+            // 제출 통계 계산
+            const taskSubs = currentTask ? submissions.filter(s => s.taskId === currentTask.id) : [];
+            const submittedIds = new Set(taskSubs.map(s => s.studentId));
+            const submittedStudents = students.filter(s => submittedIds.has(s.id));
+            const unsubmittedStudents = students.filter(s => !submittedIds.has(s.id));
+            const progressPct = students.length > 0 ? Math.round((submittedStudents.length / students.length) * 100) : 0;
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- 과목 상단 헤더 & 연결된 공지 마감일 배너 -->
+                    <div class="bg-white rounded-2xl p-5 border border-[#DCE3EE] shadow-2xs space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3 py-1.5 rounded-xl ${meta.bg} ${meta.text} border ${meta.border} text-xs font-black tracking-wider">${meta.icon}</span>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h2 class="font-black text-xl sm:text-2xl text-[#354152]">${subj} 과제 제출처</h2>
+                                        ${activeDeadlineText ? `
+                                            <span class="px-2.5 py-1 rounded-lg bg-[#D2CBE3]/45 border border-[#A299B8] text-[#4E4663] text-xs font-extrabold flex items-center gap-1">
+                                                <span>⏰ 마감: ${activeDeadlineText}</span>
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <p class="text-xs text-[#6B7A90] mt-0.5">날짜를 선택하고 내 이름 카드를 눌러 과제 인증샷을 올리거나 수정하세요.</p>
+                                </div>
+                            </div>
+                            <button onclick="openNewTaskModal('${subj}')" class="px-4 py-2.5 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shrink-0 transition">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                                <span>+ 새 날짜 제출처 만들기</span>
+                            </button>
+                        </div>
+
+                        ${linkedNotice ? `
+                            <div class="p-3 rounded-xl bg-[#AEC2E8]/20 border border-[#AEC2E8] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="px-2 py-0.5 rounded bg-[#5E7EA7] text-white font-black shrink-0">📌 연결된 공지</span>
+                                    <span class="font-extrabold text-[#354152] truncate">${linkedNotice.title}</span>
+                                    ${linkedNotice.deadline ? `<span class="text-[#4E4663] font-black shrink-0">(마감: ${linkedNotice.deadline})</span>` : ''}
+                                </div>
+                                <button onclick="switchSubject('공지')" class="text-[11px] font-extrabold text-[#5E7EA7] hover:underline shrink-0 self-end sm:self-auto">
+                                    공지 & 문제지 확인하기 →
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- 날짜별 제출처 선택 탭 바 -->
+                    ${subjTasks.length === 0 ? `
+                        <div class="bg-white rounded-2xl p-12 text-center border border-dashed border-[#8FB7D8] space-y-3">
+                            <div class="text-xl sm:text-2xl font-bold text-[#55637A]">아직 생성된 ${subj} 날짜별 제출처가 없어요</div>
+                            <p class="text-xs sm:text-sm text-[#6B7A90]">아래 버튼을 눌러 오늘 날짜의 과제 제출처를 만들어 보세요!</p>
+                            <button onclick="openNewTaskModal('${subj}')" class="px-5 py-2.5 rounded-xl bg-[#5E7EA7] hover:bg-[#4D6B91] text-white text-xs font-extrabold transition">
+                                + 첫 ${subj} 제출처 만들기
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            ${subjTasks.map(t => {
+                                const isSelected = currentTask && currentTask.id === t.id;
+                                const count = submissions.filter(s => s.taskId === t.id).length;
+                                return `
+                                    <button
+                                        onclick="selectTask('${t.id}')"
+                                        class="px-4 py-2.5 rounded-xl border text-left shrink-0 transition ${
+                                            isSelected
+                                                ? 'bg-[#5E7EA7] text-white border-[#5E7EA7] shadow-2xs'
+                                                : 'bg-white hover:bg-[#FAF9F6] text-[#354152] border-[#DCE3EE]'
+                                        }"
+                                    >
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-black">${t.dateLabel}</span>
+                                            <span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold ${
+                                                isSelected ? 'bg-white/25 text-white' : 'bg-[#EEF2F7] text-[#5E7EA7]'
+                                            }">${count}/${students.length}명</span>
+                                        </div>
+                                        <p class="text-[11px] mt-0.5 truncate max-w-[180px] ${isSelected ? 'text-white/85' : 'text-[#6B7A90]'}">${t.title}</p>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${currentTask ? `
+                            <!-- 선택된 날짜 제출처 상세 정보 & 제출 현황 바 -->
+                            <div class="bg-white rounded-2xl p-5 border border-[#DCE3EE] shadow-2xs space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#EEF2F7]">
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-2.5 py-0.5 rounded-md bg-[#EEF2F7] text-[#354152] text-xs font-black">${currentTask.dateLabel}</span>
+                                            <h3 class="font-black text-base sm:text-lg text-[#354152]">${currentTask.title}</h3>
+                                            ${currentTask.deadline ? `
+                                                <span class="px-2 py-0.5 rounded-md bg-[#D2CBE3]/45 text-[#4E4663] border border-[#A299B8] text-[11px] font-extrabold">⏰ ${currentTask.deadline}</span>
+                                            ` : ''}
+                                        </div>
+                                        <p class="text-xs text-[#6B7A90]">제출 현황: <strong class="text-[#354152]">${submittedStudents.length}명 완료</strong> / 미제출 ${unsubmittedStudents.length}명 (${progressPct}%)</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="copyChecklistSummary('${currentTask.id}')" class="px-3 py-2 rounded-xl bg-[#F2F5FA] hover:bg-[#E4EAF3] text-[#354152] border border-[#DCE3EE] text-xs font-extrabold flex items-center gap-1 transition">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#5E7EA7]"></i>
+                                            <span>제출 명단 복사</span>
+                                        </button>
+                                        <button onclick="deleteTask('${currentTask.id}')" class="p-2 rounded-xl bg-[#FAF9F6] hover:bg-[#D2CBE3]/40 text-[#6B7A90] hover:text-[#4E4663] border border-[#DCE3EE] transition" title="이 날짜 제출처 삭제">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 진행률 바 -->
+                                <div class="w-full h-2.5 rounded-full bg-[#EEF2F7] overflow-hidden">
+                                    <div class="h-full bg-[#80A4AA] rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                                </div>
+
+                                <!-- 제출 / 미제출 한눈에 보는 체크리스트 요약 -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                                    <div class="p-3 rounded-xl bg-[#80A4AA]/15 border border-[#80A4AA]/40 space-y-1.5">
+                                        <p class="text-[11px] font-black text-[#395D63]">✅ 제출 완료 (${submittedStudents.length}명)</p>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${submittedStudents.length === 0
+                                                ? '<span class="text-xs text-[#6B7A90]">아직 제출한 학생이 없어요.</span>'
+                                                : submittedStudents.map(s => `
+                                                    <button onclick="openSubmissionModal('${currentTask.id}', '${s.id}')" class="px-2 py-0.5 rounded-md bg-white border border-[#80A4AA]/50 text-xs font-bold text-[#395D63] hover:bg-[#80A4AA]/20">
+                                                        ${s.emoji} ${s.name}
+                                                    </button>
+                                                `).join('')
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-[#D2CBE3]/25 border border-[#A299B8]/40 space-y-1.5">
+                                        <p class="text-[11px] font-black text-[#554B70]">⏳ 미제출 (${unsubmittedStudents.length}명)</p>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${unsubmittedStudents.length === 0
+                                                ? '<span class="text-xs font-bold text-[#395D63]">🎉 전원 제출 완료!</span>'
+                                                : unsubmittedStudents.map(s => `
+                                                    <button onclick="openSubmissionModal('${currentTask.id}', '${s.id}')" class="px-2 py-0.5 rounded-md bg-white border border-[#A299B8]/50 text-xs font-bold text-[#554B70] hover:bg-[#D2CBE3]/40">
+                                                        ${s.emoji} ${s.name}
+                                                    </button>
+                                                `).join('')
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 참여자별 과제 인증 카드 그리드 -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                ${students.map(stu => {
+                                    const sub = getSubmission(currentTask.id, stu.id);
+                                    const isDone = !!sub;
+                                    return `
+                                        <div
+                                            onclick="openSubmissionModal('${currentTask.id}', '${stu.id}')"
+                                            class="card-hover cursor-pointer rounded-2xl p-4 border flex flex-col justify-between space-y-3 transition ${
+                                                isDone
+                                                    ? (sub.status === 'verified'
+                                                        ? 'bg-white border-[#80A4AA] shadow-2xs'
+                                                        : sub.status === 'revision'
+                                                            ? 'bg-[#D2CBE3]/20 border-[#A299B8]'
+                                                            : 'bg-white border-[#8FB7D8] shadow-2xs')
+                                                    : 'bg-[#FAF9F6]/90 border-dashed border-[#AEC2E8] hover:bg-white'
+                                            }"
+                                        >
+                                            <div class="space-y-2.5">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="text-xl">${stu.emoji}</span>
+                                                        <span class="font-black text-sm text-[#354152]">${stu.name}</span>
+                                                    </div>
+                                                    ${isDone ? `
+                                                        <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                                            <button
+                                                                onclick="toggleQuickVerify('${currentTask.id}', '${stu.id}')"
+                                                                title="클릭하여 확인 도장 찍기/해제"
+                                                                class="px-2 py-0.5 rounded-md text-[11px] font-extrabold transition ${
+                                                                    sub.status === 'verified'
+                                                                        ? 'bg-[#80A4AA] text-white'
+                                                                        : sub.status === 'revision'
+                                                                            ? 'bg-[#A299B8] text-white'
+                                                                            : 'bg-[#EEF2F7] hover:bg-[#80A4AA] text-[#55637A] hover:text-white'
+                                                                }"
+                                                            >
+                                                                ${sub.status === 'verified' ? '✅ 확인됨' : sub.status === 'revision' ? '🔄 보완' : '제출됨'}
+                                                            </button>
+                                                        </div>
+                                                    ` : `
+                                                        <span class="px-2 py-0.5 rounded-md bg-[#EEF2F7] text-[#6B7A90] text-[11px] font-bold">미제출</span>
+                                                    `}
+                                                </div>
+
+                                                ${isDone ? `
+                                                    ${sub.photos && sub.photos.length > 0 ? `
+                                                        <div class="relative rounded-xl overflow-hidden border border-[#DCE3EE] h-36 bg-[#FAF9F6]">
+                                                            <img src="${sub.photos[0]}" alt="${stu.name} 인증샷" class="w-full h-full object-cover" />
+                                                            ${sub.photos.length > 1 ? `
+                                                                <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-[#354152]/75 text-white text-[10px] font-extrabold">+${sub.photos.length - 1}장</span>
+                                                            ` : ''}
+                                                        </div>
+                                                    ` : `
+                                                        <div class="h-24 rounded-xl bg-[#FAF9F6] border border-[#DCE3EE] flex items-center justify-center text-xs font-bold text-[#6B7A90]">
+                                                            📝 텍스트 메모만 제출됨
+                                                        </div>
+                                                    `}
+                                                    ${sub.note ? `<p class="text-xs text-[#55637A] line-clamp-2 font-medium">“${sub.note}”</p>` : ''}
+                                                    ${sub.feedback ? `<p class="text-[11px] font-bold text-[#395D63] bg-[#80A4AA]/15 px-2 py-1 rounded-lg border border-[#80A4AA]/40 truncate">💬 ${sub.feedback}</p>` : ''}
+                                                ` : `
+                                                    <div class="h-28 rounded-xl border border-dashed border-[#AEC2E8] flex flex-col items-center justify-center text-center p-3 space-y-1">
+                                                        <i data-lucide="camera" class="w-5 h-5 text-[#8FB7D8]"></i>
+                                                        <span class="text-xs font-bold text-[#6B7A90]">눌러서 인증샷 올리기</span>
+                                                    </div>
+                                                `}
+                                            </div>
+
+                                            <div class="pt-1 border-t border-[#EEF2F7] flex items-center justify-between text-[11px] font-bold text-[#6B7A90]">
+                                                <span>${isDone ? '눌러서 수정 / 피드백' : '제출 대기 중'}</span>
+                                                <span class="text-[#5E7EA7]">→</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                    `}
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 인터랙션 핸들러 (검색, 개인 투두리스트, 과목 전환, 제출, 수정, 체크리스트, 공지)
+        // ==========================================================
+        function setTodoSubjectFilter(subj) {
+            activeTodoSubject = subj;
+            renderApp();
+        }
+
+        function setArchiveSubjectFilter(subj) {
+            activeArchiveSubject = subj;
+            renderApp();
+        }
+
+        async function addPersonalTodo(ownerKey, ownerName) {
+            const input = document.getElementById('personal-todo-input');
+            const subjSelect = document.getElementById('personal-todo-subject');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) {
+                showToast('할 일 내용을 입력해 주세요!');
+                return;
+            }
+            const subject = subjSelect ? subjSelect.value : '기타';
+            const newId = `todo_${Date.now()}`;
+            const payload = {
+                id: newId,
+                ownerKey,
+                ownerName,
+                subject,
+                text,
+                done: false,
+                createdAt: Date.now()
+            };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('personalTodos', newId), payload);
+            } else {
+                personalTodos.push(payload);
+            }
+            input.value = '';
+            renderApp();
+            showToast('✏️ 개인 투두리스트에 추가되었습니다!');
+        }
+
+        async function togglePersonalTodo(todoId) {
+            const target = personalTodos.find(t => t.id === todoId);
+            if (!target) return;
+            const updated = { ...target, done: !target.done };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('personalTodos', todoId), updated);
+            } else {
+                target.done = !target.done;
+            }
+            renderApp();
+        }
+
+        async function deletePersonalTodo(todoId) {
+            if (isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('personalTodos', todoId));
+            } else {
+                personalTodos = personalTodos.filter(t => t.id !== todoId);
+            }
+            renderApp();
+            showToast('할 일이 삭제되었습니다.');
+        }
+
+        function handleSearchInput(val) {
+            searchQuery = val;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) {
+                if (val.trim()) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            renderApp();
+        }
+
+        function selectQuickName(name) {
+            const input = document.getElementById('student-search-input');
+            if (searchQuery.trim() === name) {
+                clearSearch();
+                return;
+            }
+            if (input) input.value = name;
+            handleSearchInput(name);
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            const input = document.getElementById('student-search-input');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderApp();
+        }
+
+        function goHome() {
+            switchSubject('공지');
+        }
+
+        function switchSubject(subj) {
+            if (searchQuery.trim()) {
+                clearSearch();
+            }
+            activeSubject = subj;
+            if (subj !== '공지') {
+                const subjTasks = tasks.filter(t => t.subject === subj);
+                activeTaskId = subjTasks.length > 0 ? subjTasks[subjTasks.length - 1].id : '';
+            }
+            renderApp();
+        }
+
+        function selectTask(taskId) {
+            activeTaskId = taskId;
+            renderApp();
+        }
+
+        // 과제 제출 / 수정 모달 열기
+        function openSubmissionModal(taskId, studentId) {
+            const task = tasks.find(t => t.id === taskId);
+            const student = students.find(s => s.id === studentId);
+            if (!task || !student) return;
+
+            const existing = getSubmission(taskId, studentId);
+            modalContext = {
+                taskId,
+                studentId,
+                tempPhotos: existing && existing.photos ? [...existing.photos] : []
+            };
+
+            document.getElementById('sub-modal-emoji').textContent = student.emoji;
+            document.getElementById('sub-modal-student-name').textContent = student.name;
+            document.getElementById('sub-modal-task-info').textContent = `${task.subject} · ${task.dateLabel} (${task.title})`;
+            document.getElementById('sub-note-input').value = existing ? (existing.note || '') : '';
+            document.getElementById('operator-feedback-input').value = existing ? (existing.feedback || '') : '';
+
+            const editBanner = document.getElementById('sub-edit-mode-banner');
+            const opSection = document.getElementById('operator-feedback-section');
+            const saveBtnText = document.getElementById('save-sub-btn-text');
+            const statusBadge = document.getElementById('sub-modal-status-badge');
+
+            if (existing) {
+                editBanner.classList.remove('hidden');
+                opSection.classList.remove('hidden');
+                saveBtnText.textContent = '수정 내용 저장하기';
+                statusBadge.innerHTML = existing.status === 'verified'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-[#80A4AA]/25 text-[#395D63] text-[11px] font-extrabold">✅ 확인완료</span>'
+                    : existing.status === 'revision'
+                        ? '<span class="px-2 py-0.5 rounded-full bg-[#D2CBE3]/50 text-[#4E4663] text-[11px] font-extrabold">🔄 보완요청</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-[#AEC2E8]/40 text-[#3D5582] text-[11px] font-extrabold">제출됨</span>';
+            } else {
+                editBanner.classList.add('hidden');
+                opSection.classList.add('hidden');
+                saveBtnText.textContent = '과제 제출 완료하기';
+                statusBadge.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-[#EEF2F7] text-[#6B7A90] text-[11px] font-extrabold">미제출</span>';
+            }
+
+            renderTempPhotoGrid();
+            openModal('submission-modal');
+        }
+
+        function renderTempPhotoGrid() {
+            const grid = document.getElementById('temp-photo-grid');
+            if (!grid) return;
+            if (modalContext.tempPhotos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-6 rounded-2xl border-2 border-dashed border-[#AEC2E8] text-center text-xs text-[#6B7A90] font-bold">
+                        아직 첨부된 사진이 없습니다. 위 [사진 추가하기] 버튼을 눌러 인증샷을 올려주세요!
+                    </div>
+                `;
+                return;
+            }
+            grid.innerHTML = modalContext.tempPhotos.map((src, idx) => `
+                <div class="relative group rounded-2xl overflow-hidden border border-[#DCE3EE] h-28 bg-[#FAF9F6]">
+                    <img src="${src}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-pointer" />
+                    <button onclick="removeTempPhoto(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#A299B8] hover:bg-[#8A80A3] text-white flex items-center justify-center shadow-md">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            showToast('사진을 최적화하여 불러오는 중...');
+            for (const file of files) {
+                const compressed = await compressImageFile(file);
+                modalContext.tempPhotos.push(compressed);
+            }
+            event.target.value = '';
+            renderTempPhotoGrid();
+        }
+
+        function removeTempPhoto(index) {
+            modalContext.tempPhotos.splice(index, 1);
+            renderTempPhotoGrid();
+        }
+
+        async function saveStudentSubmission() {
+            const { taskId, studentId, tempPhotos } = modalContext;
+            const note = document.getElementById('sub-note-input').value.trim();
+
+            if (tempPhotos.length === 0 && !note) {
+                showToast('인증샷 사진이나 한 줄 메모 중 하나는 입력해 주세요!');
+                return;
+            }
+
+            const existing = getSubmission(taskId, studentId);
+            const docId = `${taskId}_${studentId}`;
+            const payload = {
+                id: docId,
+                taskId,
+                studentId,
+                photos: tempPhotos,
+                note,
+                status: existing ? existing.status : 'submitted',
+                feedback: existing ? (existing.feedback || '') : '',
+                updatedAt: Date.now()
+            };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('submissions', docId), payload);
+            } else {
+                const idx = submissions.findIndex(s => s.id === docId);
+                if (idx >= 0) submissions[idx] = payload;
+                else submissions.push(payload);
+            }
+
+            closeModal('submission-modal');
+            renderApp();
+            showToast('🎉 과제 인증이 저장되었습니다!');
+        }
+
+        async function deleteStudentSubmission() {
+            const { taskId, studentId } = modalContext;
+            const docId = `${taskId}_${studentId}`;
+            if (isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('submissions', docId));
+            } else {
+                submissions = submissions.filter(s => s.id !== docId);
+            }
+            closeModal('submission-modal');
+            renderApp();
+            showToast('🗑️ 제출한 게시물이 삭제되었습니다.');
+        }
+
+        async function toggleQuickVerify(taskId, studentId) {
+            const existing = getSubmission(taskId, studentId);
+            if (!existing) return;
+            const nextStatus = existing.status === 'verified' ? 'submitted' : 'verified';
+            const updated = { ...existing, status: nextStatus };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('submissions', existing.id), updated);
+            } else {
+                existing.status = nextStatus;
+            }
+            renderApp();
+            showToast(nextStatus === 'verified' ? '✅ 확인 완료 도장을 찍었습니다!' : '확인 상태가 해제되었습니다.');
+        }
+
+        async function setSubmissionStatus(status) {
+            const { taskId, studentId } = modalContext;
+            const existing = getSubmission(taskId, studentId);
+            if (!existing) return;
+            const feedback = document.getElementById('operator-feedback-input').value.trim();
+            const updated = { ...existing, status, feedback };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('submissions', existing.id), updated);
+            } else {
+                Object.assign(existing, updated);
+            }
+            closeModal('submission-modal');
+            renderApp();
+            showToast(status === 'verified' ? '✅ 확인 완료 처리되었습니다!' : '🔄 보완 요청 상태로 변경되었습니다.');
+        }
+
+        function appendQuickFeedback(text) {
+            const input = document.getElementById('operator-feedback-input');
+            if (!input) return;
+            input.value = input.value.trim() ? `${input.value.trim()} ${text}` : text;
+        }
+
+        async function saveOperatorFeedback() {
+            const { taskId, studentId } = modalContext;
+            const existing = getSubmission(taskId, studentId);
+            if (!existing) return;
+            const feedback = document.getElementById('operator-feedback-input').value.trim();
+            const updated = { ...existing, feedback, status: existing.status === 'submitted' ? 'verified' : existing.status };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('submissions', existing.id), updated);
+            } else {
+                Object.assign(existing, updated);
+            }
+            closeModal('submission-modal');
+            renderApp();
+            showToast('💬 운영자 피드백이 저장되었습니다!');
+        }
+
+        // ==========================================================
+        // 공지사항 등록 / 수정 / 삭제 핸들러
+        // ==========================================================
+        function openNewNoticeModal() {
+            editingNoticeId = null;
+            tempNoticeAttachments = [];
+            document.getElementById('notice-modal-title').innerHTML = '<span class="text-lg">📢</span><span>새 과제 공지 올리기</span>';
+            document.getElementById('notice-subject-input').value = activeSubject !== '공지' ? activeSubject : '영어';
+            document.getElementById('notice-deadline-input').value = '';
+            document.getElementById('notice-title-input').value = '';
+            document.getElementById('notice-content-input').value = '';
+            renderNoticeAttachmentPreview();
+            openModal('new-notice-modal');
+        }
+
+        function openEditNoticeModal(noticeId) {
+            const notice = notices.find(n => n.id === noticeId);
+            if (!notice) return;
+            editingNoticeId = notice.id;
+            tempNoticeAttachments = notice.attachments ? [...notice.attachments] : [];
+            document.getElementById('notice-modal-title').innerHTML = '<span class="text-lg">✏️</span><span>공지사항 & 마감일 수정</span>';
+            document.getElementById('notice-subject-input').value = notice.subject || '영어';
+            document.getElementById('notice-deadline-input').value = notice.deadline || '';
+            document.getElementById('notice-title-input').value = notice.title || '';
+            document.getElementById('notice-content-input').value = notice.content || '';
+            renderNoticeAttachmentPreview();
+            openModal('new-notice-modal');
+        }
+
+        async function handleNoticeAttachment(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            for (const file of files) {
+                const isImage = file.type.startsWith('image/');
+                if (isImage) {
+                    const compressed = await compressImageFile(file);
+                    tempNoticeAttachments.push({ name: file.name, isImage: true, dataUrl: compressed });
+                } else {
+                    const dataUrl = await new Promise((resolve) => {
+                        const r = new FileReader();
+                        r.onload = (e) => resolve(e.target.result);
+                        r.readAsDataURL(file);
+                    });
+                    tempNoticeAttachments.push({ name: file.name, isImage: false, dataUrl });
+                }
+            }
+            event.target.value = '';
+            renderNoticeAttachmentPreview();
+        }
+
+        function removeNoticeAttachment(idx) {
+            tempNoticeAttachments.splice(idx, 1);
+            renderNoticeAttachmentPreview();
+        }
+
+        function renderNoticeAttachmentPreview() {
+            const box = document.getElementById('notice-attachment-preview');
+            if (!box) return;
+            if (tempNoticeAttachments.length === 0) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = tempNoticeAttachments.map((att, idx) => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F2F5FA] text-xs font-bold text-[#354152]">
+                    <span class="truncate">${att.isImage ? '🖼️' : '📄'} ${att.name}</span>
+                    <button onclick="removeNoticeAttachment(${idx})" class="text-[#554B70] hover:underline font-extrabold ml-2 shrink-0">삭제</button>
+                </div>
+            `).join('');
+        }
+
+        async function saveNotice() {
+            const subject = document.getElementById('notice-subject-input').value;
+            const deadline = document.getElementById('notice-deadline-input').value.trim();
+            const title = document.getElementById('notice-title-input').value.trim();
+            const content = document.getElementById('notice-content-input').value.trim();
+
+            if (!title) {
+                showToast('공지 제목을 입력해 주세요!');
+                return;
+            }
+
+            const noticeId = editingNoticeId || `notice_${Date.now()}`;
+            const payload = {
+                id: noticeId,
+                subject,
+                deadline,
+                title,
+                content,
+                attachments: tempNoticeAttachments,
+                createdAt: editingNoticeId
+                    ? (notices.find(n => n.id === editingNoticeId)?.createdAt || Date.now())
+                    : Date.now()
+            };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('notices', noticeId), payload);
+            } else {
+                const idx = notices.findIndex(n => n.id === noticeId);
+                if (idx >= 0) notices[idx] = payload;
+                else notices.unshift(payload);
+            }
+
+            closeModal('new-notice-modal');
+            renderApp();
+            showToast(editingNoticeId ? '✏️ 공지사항이 수정되었습니다!' : '📢 새 공지사항이 등록되었습니다!');
+        }
+
+        async function deleteNotice(noticeId) {
+            if (isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('notices', noticeId));
+            } else {
+                notices = notices.filter(n => n.id !== noticeId);
+            }
+            renderApp();
+            showToast('공지사항이 삭제되었습니다.');
+        }
+
+        // ==========================================================
+        // 참여자 명단 관리 & 데이터 초기화 핸들러
+        // ==========================================================
+        function openMemberModal() {
+            renderMemberManageList();
+            renderSubjectManageList();
+            openModal('member-modal');
+        }
+
+        function renderSubjectManageList() {
+            const list = document.getElementById('subject-manage-list');
+            if (!list) return;
+            list.innerHTML = subjectList.map(subj => `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F2F5FA] border border-[#DCE3EE] text-xs font-extrabold text-[#354152]">
+                    <span>${subj}</span>
+                    ${subjectList.length > 1 ? `
+                        <button onclick="removeSubject('${subj}')" class="text-[#A299B8] hover:text-[#4E4663] font-black ml-0.5" title="과목 삭제">×</button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function createSubject(rawName) {
+            const name = (rawName || '').trim();
+            if (!name) {
+                showToast('추가할 과목 이름을 입력해 주세요!');
+                return false;
+            }
+            if (name === '공지' || name === '전체' || subjectList.includes(name)) {
+                showToast('이미 존재하는 과목 이름입니다!');
+                return false;
+            }
+            const docId = `subj_${Date.now()}`;
+            const payload = { id: docId, name, order: subjectList.length + 1 };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('subjects', docId), payload);
+            } else {
+                subjectList.push(name);
+            }
+            activeSubject = name;
+            activeTaskId = '';
+            renderApp();
+            renderSubjectManageList();
+            showToast(`📚 '${name}' 과목 탭이 추가되었습니다!`);
+            return true;
+        }
+
+        function promptAddSubject() {
+            openMemberModal();
+            setTimeout(() => {
+                const input = document.getElementById('new-subject-input-modal');
+                if (input) input.focus();
+            }, 100);
+        }
+
+        async function addNewSubjectFromModal() {
+            const input = document.getElementById('new-subject-input-modal');
+            if (!input) return;
+            const ok = await createSubject(input.value);
+            if (ok) {
+                input.value = '';
+                closeModal('member-modal');
+            }
+        }
+
+        async function removeSubject(subjName) {
+            if (subjectList.length <= 1) {
+                showToast('최소 1개 이상의 과목이 필요합니다!');
+                return;
+            }
+            if (isCloudReady && currentUser) {
+                try {
+                    const snap = await getDocs(getPublicCol('subjects'));
+                    for (const d of snap.docs) {
+                        if (d.data().name === subjName) {
+                            await deleteDoc(getPublicDoc('subjects', d.id));
+                        }
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            } else {
+                subjectList = subjectList.filter(s => s !== subjName);
+            }
+            if (activeSubject === subjName) {
+                activeSubject = '공지';
+                activeTaskId = '';
+            }
+            renderApp();
+            renderSubjectManageList();
+            showToast(`'${subjName}' 과목 탭이 삭제되었습니다.`);
+        }
+
+        function renderMemberManageList() {
+            const list = document.getElementById('member-manage-list');
+            if (!list) return;
+            list.innerHTML = students.map(s => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-[#FAF9F6] border border-[#DCE3EE]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-base">${s.emoji}</span>
+                        <span class="text-xs font-extrabold text-[#354152] truncate">${s.name}</span>
+                    </div>
+                    <button onclick="removeMember('${s.id}')" class="text-[11px] font-extrabold text-[#A299B8] hover:text-[#4E4663] px-1.5 py-0.5 rounded-lg hover:bg-[#D2CBE3]/40 shrink-0">
+                        삭제
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function addNewMember() {
+            const emoji = document.getElementById('new-member-emoji').value;
+            const nameInput = document.getElementById('new-member-name');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('추가할 참여자 이름을 입력해 주세요!');
+                return;
+            }
+            if (students.some(s => s.name === name)) {
+                showToast('이미 명단에 있는 이름입니다!');
+                return;
+            }
+            const newId = `s_${Date.now()}`;
+            const newMember = { id: newId, name, emoji, order: students.length + 1 };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('students', newId), newMember);
+            } else {
+                students.push(newMember);
+            }
+            nameInput.value = '';
+            renderMemberManageList();
+            renderApp();
+            showToast(`${emoji} ${name}님이 참여자 명단에 추가되었습니다!`);
+        }
+
+        async function removeMember(studentId) {
+            const target = students.find(s => s.id === studentId);
+            const removedName = target ? target.name : '참여자';
+
+            if (isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('students', studentId));
+            } else {
+                students = students.filter(s => s.id !== studentId);
+            }
+            renderMemberManageList();
+            renderApp();
+            if (searchQuery.trim() === removedName) {
+                clearSearch();
+            }
+            showToast(`${removedName}님이 명단에서 제외되었어요.`);
+        }
+
+        async function resetSubmissionsOnly() {
+            if (isCloudReady && currentUser) {
+                try {
+                    const snap = await getDocs(getPublicCol('submissions'));
+                    for (const d of snap.docs) {
+                        await deleteDoc(getPublicDoc('submissions', d.id));
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+            submissions = [];
+            renderApp();
+            closeModal('member-modal');
+            showToast('🧹 모든 학생의 제출 기록이 깨끗하게 초기화되었습니다!');
+        }
+
+        async function resetAllProjectData() {
+            if (isCloudReady && currentUser) {
+                try {
+                    for (const colName of ['submissions', 'tasks', 'notices']) {
+                        const snap = await getDocs(getPublicCol(colName));
+                        for (const d of snap.docs) {
+                            await deleteDoc(getPublicDoc(colName, d.id));
+                        }
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+            submissions = [];
+            tasks = [];
+            notices = [];
+            activeTaskId = '';
+            activeSubject = '공지';
+            renderApp();
+            closeModal('member-modal');
+            showToast('✨ 공지·날짜·제출 내용이 모두 깔끔하게 비워졌습니다!');
+        }
+
+        // ==========================================================
+        // 새 날짜 제출처 생성 / 삭제 & 체크리스트 복사
+        // ==========================================================
+        function openNewTaskModal(defaultSubj) {
+            document.getElementById('new-task-subject').value = defaultSubj || (activeSubject !== '공지' ? activeSubject : '영어');
+            document.getElementById('new-task-date').value = '';
+            document.getElementById('new-task-title').value = '';
+            document.getElementById('new-task-deadline').value = '';
+            openModal('new-task-modal');
+        }
+
+        async function createNewTask() {
+            const subject = document.getElementById('new-task-subject').value;
+            const dateLabel = document.getElementById('new-task-date').value.trim();
+            const title = document.getElementById('new-task-title').value.trim();
+            const deadline = document.getElementById('new-task-deadline').value.trim();
+
+            if (!dateLabel || !title) {
+                showToast('날짜 이름과 과제 내용을 모두 입력해 주세요!');
+                return;
+            }
+
+            const newId = `task_${Date.now()}`;
+            const newTask = {
+                id: newId,
+                subject,
+                dateLabel,
+                title,
+                deadline,
+                createdAt: Date.now()
+            };
+
+            if (isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('tasks', newId), newTask);
+            } else {
+                tasks.push(newTask);
+            }
+
+            activeSubject = subject;
+            activeTaskId = newId;
+            closeModal('new-task-modal');
+            renderApp();
+            showToast(`📅 '${dateLabel}' 새 제출처가 만들어졌습니다!`);
+        }
+
+        async function deleteTask(taskId) {
+            if (isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('tasks', taskId));
+            } else {
+                tasks = tasks.filter(t => t.id !== taskId);
+            }
+            activeTaskId = '';
+            renderApp();
+            showToast('제출처가 삭제되었습니다.');
+        }
+
+        function copyChecklistSummary(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const taskSubs = submissions.filter(s => s.taskId === taskId);
+            const submittedIds = new Set(taskSubs.map(s => s.studentId));
+            const submittedNames = students.filter(s => submittedIds.has(s.id)).map(s => s.name);
+            const unsubmittedNames = students.filter(s => !submittedIds.has(s.id)).map(s => s.name);
+
+            const summaryText = [
+                `[${task.subject}] ${task.dateLabel} - ${task.title}`,
+                `✅ 제출 완료 (${submittedNames.length}명): ${submittedNames.join(', ') || '없음'}`,
+                `❌ 미제출 (${unsubmittedNames.length}명): ${unsubmittedNames.join(', ') || '없음'}`
+            ].join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = summaryText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('📋 체크리스트 명단이 클립보드에 복사되었습니다!');
+        }
+
+        // 전역 window 객체에 핸들러 바인딩
+        Object.assign(window, {
+            handleSearchInput,
+            selectQuickName,
+            clearSearch,
+            goHome,
+            setTodoSubjectFilter,
+            setArchiveSubjectFilter,
+            addPersonalTodo,
+            togglePersonalTodo,
+            deletePersonalTodo,
+            switchSubject,
+            selectTask,
+            openSubmissionModal,
+            handlePhotoUpload,
+            removeTempPhoto,
+            saveStudentSubmission,
+            deleteStudentSubmission,
+            toggleQuickVerify,
+            setSubmissionStatus,
+            appendQuickFeedback,
+            saveOperatorFeedback,
+            openNewNoticeModal,
+            openEditNoticeModal,
+            handleNoticeAttachment,
+            removeNoticeAttachment,
+            saveNotice,
+            deleteNotice,
+            openMemberModal,
+            addNewMember,
+            removeMember,
+            promptAddSubject,
+            addNewSubjectFromModal,
+            removeSubject,
+            resetSubmissionsOnly,
+            resetAllProjectData,
+            openNewTaskModal,
+            createNewTask,
+            deleteTask,
+            copyChecklistSummary,
+            openLightbox,
+            closeModal
+        });
+
+        window.onload = function () {
+            loadFromLocalStorage();
+            renderApp();
+            initCloudSync();
+        };
+    </script>
+</body>
+</html>
